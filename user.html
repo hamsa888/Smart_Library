@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Library | User Portal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>📚 Smart Library – User Portal</h1>
+</header>
+
+<div class="loginBox">
+    <input type="text" id="searchInput" placeholder="🔍 Search for books..." onkeyup="searchBook()">
+</div>
+
+<div class="booksContainer" id="booksContainer"></div>
+
+<!-- CART SECTION -->
+<section id="cartSection">
+    <h2>🛒 My Cart</h2>
+    <ul id="cartItems"></ul>
+    <div class="orderContainer">
+        <button onclick="placeOrder()">📦 Place Order</button>
+    </div>
+</section>
+
+<script>
+
+// Load books from database
+async function loadBooks() {
+    try {
+        const res = await fetch("http://localhost/Smart_Library/get_book.php");
+        const books = await res.json();
+
+        let html = "";
+
+        books.forEach(book => {
+            html += `
+                <div class="bookCard">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2702/2702069.png" alt="book">
+                    <h3>${book.title}</h3>
+                    <p><b>Author:</b> ${book.author}</p>
+                    <p><b>Status:</b> ${book.status}</p>
+                    <button onclick="addToCart('${book.title}', '${book.author}')">🛍 Add to Cart</button>
+                </div>
+            `;
+        });
+
+        document.getElementById("booksContainer").innerHTML = html;
+        updateCartUI();
+
+    } catch (e) {
+        console.error("Error loading books:", e);
+    }
+}
+
+// Search bar
+function searchBook() {
+    let q = document.getElementById("searchInput").value.toLowerCase();
+    let cards = document.querySelectorAll(".bookCard");
+
+    cards.forEach(card => {
+        let title = card.querySelector("h3").innerText.toLowerCase();
+        card.style.display = title.includes(q) ? "block" : "none";
+    });
+}
+
+// CART SYSTEM
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function addToCart(title, author) {
+    cart.push({ title, author });
+    localStorage.setItem("cart", JSON.stringify(cart));
+    updateCartUI();
+    alert("✅ Book added to cart!");
+}
+
+function updateCartUI() {
+    const list = document.getElementById("cartItems");
+
+    if (cart.length === 0) {
+        list.innerHTML = "<li>No books in cart</li>";
+    } else {
+        list.innerHTML = cart.map((b, i) =>
+            `<li>${b.title} – ${b.author}
+                <button onclick="removeCart(${i})">❌</button>
+             </li>`
+        ).join("");
+    }
+}
+
+function removeCart(i) {
+    cart.splice(i, 1);
+    localStorage.setItem("cart", JSON.stringify(cart));
+    updateCartUI();
+}
+
+// PLACE ORDER
+function placeOrder() {
+    if (cart.length === 0) {
+        alert("⚠ Your cart is empty!");
+        return;
+    }
+
+    const name = localStorage.getItem("studentName");
+    const email = localStorage.getItem("studentEmail");
+
+    if (!name || !email) {
+        alert("⚠ Please login before placing an order!");
+        return;
+    }
+
+    cart.forEach(book => {
+        fetch("http://localhost/Smart_Library/save_order.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                name: name,
+                email: email,
+                title: book.title,
+                author: book.author
+            })
+        })
+        .then(res => res.text())
+        .then(data => console.log("ORDER RESPONSE:", data));
+    });
+
+    alert("🎉 Order placed successfully!");
+    cart = [];
+    localStorage.removeItem("cart");
+    updateCartUI();
+}
+
+window.onload = loadBooks;
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Library</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>📘 Smart Library System</h1>
+</header>
+
+<nav>
+    <button onclick="showSection('dashboard')">Dashboard</button>
+    <button onclick="showSection('searchBook')">Search Book</button>
+    <button onclick="showSection('borrowBook')">Borrow Book</button>
+    <button onclick="showSection('returnBook')">Return Book</button>
+
+    <!-- ✅ NEW → Borrow History & Profile buttons added -->
+    <a href="borrow_history.php"><button>Borrow History</button></a>
+    <a href="profile.php"><button>Profile</button></a>
+</nav>
+
+<!-- Books Section (Loaded Automatically) -->
+<div class="booksContainer" id="booksContainer"></div>
+
+<!-- Dashboard -->
+<section id="dashboard" class="active">
+    <h2>Dashboard</h2>
+    <div class="cards">
+        <div class="card">
+            <h3>Total Books</h3>
+            <p id="totalBooks">0</p>
+        </div>
+        <div class="card">
+            <h3>Borrowed Books</h3>
+            <p id="borrowedBooks">0</p>
+        </div>
+    </div>
+</section>
+
+<!-- Search Book -->
+<section id="searchBook">
+    <h2>Search Book</h2>
+    <input id="searchInput" type="text" placeholder="Search by title..." onkeyup="searchBook()">
+    <ul id="searchResults"></ul>
+</section>
+
+<!-- Borrow Book -->
+<section id="borrowBook">
+    <h2>Borrow Book</h2>
+    <input id="borrowTitle" type="text" placeholder="Enter Book Title">
+    <input id="studentName" type="text" placeholder="Enter Your Name">
+    <button onclick="borrowBook()">Borrow</button>
+    <p id="borrowMsg"></p>
+</section>
+
+<!-- Return Book -->
+<section id="returnBook">
+    <h2>Return Book</h2>
+    <input id="returnTitle" type="text" placeholder="Enter Book Title">
+    <button onclick="returnBook()">Return</button>
+    <p id="returnMsg"></p>
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>
